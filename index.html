@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime Kitchens — למה לבחור בנו (אפקט גלילה)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&display=swap" rel="stylesheet">
+
+<!-- =========================================================================
+     Prime Kitchens — "Why Us" Scroll Collage — קובץ HTML עצמאי אחד
+     1:1 recreation of the pinned scroll / "images converge" effect from the
+     ".why-us-scroll" section on passportcard.co.il — everything (HTML + CSS
+     + JS) is in this single file, nothing external except the Google Font.
+
+     איך להשתמש:
+     1. תחליפו את 7 כתובות ה-src של התמונות (חיפוש: "PHOTO_") בתמונות שלכם.
+     2. תערכו את הכותרת/כתוביות (חיפוש: "EDIT ME").
+     3. תעלו את הקובץ הזה כמו שהוא (HTML/Embed).
+     4. אל תיגעו במאפייני ה-data-* על ה-tiles אם רוצים בדיוק את התזמון/תנועה
+        המקורית.
+========================================================================== */-->
+
+<style>
+  /* ---- page shell (only relevant if this file is opened as a full page) ---- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; font-family: 'Heebo', Arial, sans-serif; }
+
+  /* ==========================================================================
+     PK Scroll Collage — "pin & converge" scroll effect styles
+  ========================================================================== */
+  .pk-scroll-collage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #16140f;
+    direction: rtl;
+  }
+
+  .pk-scroll-collage__title {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 8vw;
+    pointer-events: none;
+    transform-origin: center center;
+  }
+
+  .pk-scroll-collage__title h2 {
+    margin: 0;
+    font-family: 'Heebo', Arial, sans-serif;
+    font-weight: 300;
+    font-size: 6.4rem;
+    line-height: 1.08;
+    color: #ffffff;
+  }
+
+  .pk-scroll-collage__title p {
+    margin: 1.2rem 0 0;
+    font-family: 'Heebo', Arial, sans-serif;
+    font-weight: 300;
+    font-size: 1.4rem;
+    color: #ffffff;
+    opacity: 0.75;
+  }
+
+  .pk-tile {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .pk-tile__frame {
+    border-radius: 18px;
+    overflow: hidden;
+    background: #fff;
+    line-height: 0;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  .pk-tile__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pk-tile__caption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-family: 'Heebo', Arial, sans-serif;
+    font-weight: 300;
+    font-size: 0.95rem;
+    color: #ffffff;
+  }
+
+  /* resting positions — kept 1:1 from the reference site's layout math */
+  .pk-tile-1 { left: calc(50% - 316px); top: calc(50% - 247px); z-index: 2; }
+  .pk-tile-2 { left: calc(50% - 356px); top: calc(50% - 247px); z-index: 3; }
+  .pk-tile-3 { left: calc(50% - 238px); top: calc(50% - 137px); z-index: 4; }
+  .pk-tile-4 { left: calc(50% + 344px); top: calc(50% - 117px); z-index: 5; }
+  .pk-tile-5 { left: calc(50% + 479px); top: calc(50% + 3px); z-index: 6; }
+  .pk-tile-6 { left: calc(50% - 656px); top: calc(50% - 27px); z-index: 10; }
+  .pk-tile-7 { left: calc(50% + 110px); top: calc(50% - 137px); z-index: 8; }
+
+  .pk-tile-1 .pk-tile__frame,
+  .pk-tile-2 .pk-tile__frame,
+  .pk-tile-3 .pk-tile__frame,
+  .pk-tile-4 .pk-tile__frame,
+  .pk-tile-5 .pk-tile__frame { width: 320px; height: 240px; }
+
+  .pk-tile-6 .pk-tile__frame { width: 420px; height: 280px; }
+  .pk-tile-7 .pk-tile__frame { width: 260px; height: 320px; }
+
+  @media (max-width: 768px) {
+    .pk-scroll-collage__title h2 { font-size: 3.6rem; }
+  }
+
+  @media (max-width: 576px) {
+    .pk-scroll-collage__title h2 { font-size: 2.4rem; }
+    .pk-scroll-collage__title p { font-size: 1.05rem; }
+    /* Scale the visual frame, NOT .pk-tile itself — the engine sets an
+       inline transform on .pk-tile every frame, which would silently
+       override any CSS transform placed on that same element. */
+    .pk-tile__frame { transform: scale(0.55); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==========================================================================
+     THE EFFECT — replace the 7 image src values (search "PHOTO_") + the
+     captions + heading (search "EDIT ME") with your own. Do NOT touch the
+     data-* attributes if you want the exact same motion as the reference
+     site.
+=========================================================================== -->
+<section class="pk-scroll-collage scrollme" data-freeze="6">
+
+  <div class="pk-scroll-collage__title animateme"
+       data-when="span" data-easing="easeinout" data-from="-0.4" data-to="1"
+       data-scale-from="1" data-scale-to="0.28">
+    <h2>הפרויקטים שלנו</h2>
+  </div>
+
+  <div class="pk-tile pk-tile-1 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0" data-to="1"
+       data-translatex-from="-700" data-translatex-to="120"
+       data-translatey-from="-550" data-translatey-to="100"
+       data-scale-from="0.88" data-scale-to="1">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/13cD99q-wjlPnG4bedR3U_7Tyg7LPPcsD" alt="חיתוכי לייזר">
+    </div>
+    <div class="pk-tile__caption">חיתוכי לייזר</div>
+  </div>
+
+  <div class="pk-tile pk-tile-2 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0" data-to="1"
+       data-translatex-from="750" data-translatex-to="160"
+       data-translatey-from="-550" data-translatey-to="100"
+       data-scale-from="0.88" data-scale-to="1">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/1abH1rtnOckyawXwVoZla0ICdCMWtRCHL" alt="משחק">
+    </div>
+    <div class="pk-tile__caption">משחק</div>
+  </div>
+
+  <div class="pk-tile pk-tile-3 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0" data-to="1"
+       data-translatex-from="-680" data-translatex-to="43"
+       data-translatey-from="700" data-translatey-to="-10"
+       data-scale-from="0.88" data-scale-to="1">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/1EC3gJtY20Ak8L5NWwOuWie9_sUixcyxy" alt="שעון למשפחת החטופים">
+    </div>
+    <div class="pk-tile__caption">שעון למשפחת החטופים</div>
+  </div>
+
+  <div class="pk-tile pk-tile-4 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0" data-to="1"
+       data-translatex-from="600" data-translatex-to="-539"
+       data-translatey-from="0" data-translatey-to="-30"
+       data-scale-from="0.88" data-scale-to="1">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/1bNjIiTpLU2846BDQvjDI9ZlqWy6r55Cs" alt="טבעת">
+    </div>
+    <div class="pk-tile__caption">טבעת</div>
+  </div>
+
+  <div class="pk-tile pk-tile-5 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0" data-to="1"
+       data-translatex-from="0" data-translatex-to="-675"
+       data-translatey-from="1150" data-translatey-to="-150"
+       data-scale-from="0.88" data-scale-to="1">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/1zgxkmCFUCNiHJs1pXzyGM8kF0AU3tnM0" alt="פרויקט אריזות">
+    </div>
+    <div class="pk-tile__caption">פרויקט אריזות</div>
+  </div>
+
+  <div class="pk-tile pk-tile-6 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0.2" data-to="1"
+       data-translatex-from="-680" data-translatex-to="403"
+       data-translatey-from="700" data-translatey-to="-150"
+       data-scale-from="0.75" data-scale-to="1">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/1Dq_Bl3-9RbvGsMHGeKwZ-mVWhsQPJGps" alt="פרויקט 6">
+    </div>
+  </div>
+
+  <div class="pk-tile pk-tile-7 animateme"
+       data-when="freeze" data-easing="easeinout" data-from="0.2" data-to="1"
+       data-translatex-from="680" data-translatex-to="-240"
+       data-translatey-from="700" data-translatey-to="-100"
+       data-scale-from="2" data-scale-to="0.75">
+    <div class="pk-tile__frame">
+      <img src="https://lh3.googleusercontent.com/d/1w3o5pa5TDwRXgwUmNtnMNeIv_qU5bJsd" alt="פרויקט 7">
+    </div>
+  </div>
+
+</section>
+
+<script>
+/* ==========================================================================
+   PKScrollCollage — scroll-linked "pin & converge" image effect engine.
+   1:1 functional recreation of the engine behind passportcard.co.il's
+   ".why-us-scroll" section (their script: scrollme-wis/scrollme.min.js),
+   rewritten clean/readable. Same data-attribute API, same math.
+========================================================================== */
+(function (global) {
+  'use strict';
+
+  const IDENTITY = {
+    opacity: 1, translatex: 0, translatey: 0, translatez: 0,
+    rotatex: 0, rotatey: 0, rotatez: 0,
+    scale: 1, scalex: 1, scaley: 1, scalez: 1
+  };
+
+  const EASINGS = {
+    linear: (t) => t,
+    easeout: (t) => t * t * t,
+    easein: (t) => 1 - (1 - t) ** 3,
+    easeinout: (t) => (t < 0.5 ? 4 * t * t * t : 1 - 4 * (1 - t) ** 3)
+  };
+
+  const DECIMALS = {
+    opacity: 2, translatex: 0, translatey: 0, translatez: 0,
+    rotatex: 1, rotatey: 1, rotatez: 1,
+    scale: 3, scalex: 3, scaley: 3, scalez: 3
+  };
+
+  class PKScrollCollage {
+    constructor({ root = document, scrollmeSelector = '.scrollme', animatemeSelector = '.animateme' } = {}) {
+      this._sections = [];
+      this._rafPending = false;
+
+      this._onScroll = this._onScroll.bind(this);
+      this._onResize = this._onResize.bind(this);
+
+      this._collect(root, scrollmeSelector, animatemeSelector);
+      this._measure();
+
+      window.addEventListener('scroll', this._onScroll, { passive: true });
+      this._resizeObserver = new ResizeObserver(this._onResize);
+      this._resizeObserver.observe(document.documentElement);
+
+      this._render();
+    }
+
+    _collect(root, scrollmeSelector, animatemeSelector) {
+      root.querySelectorAll(scrollmeSelector).forEach((section) => {
+        const nodes = [
+          ...(section.matches(animatemeSelector) ? [section] : []),
+          ...section.querySelectorAll(animatemeSelector)
+        ];
+
+        const effects = nodes.map((el) => this._readEffect(el));
+        if (!effects.length) return;
+
+        const entry = { el: section, effects, top: 0, bottom: 0, spacer: null, freezeDuration: 0 };
+
+        if ('freeze' in section.dataset) {
+          const duration = Math.max(1.1, parseFloat(section.dataset.freeze) || 3);
+          entry.freezeDuration = duration;
+          entry.spacer = this._wrapWithSpacer(section, duration);
+          Object.assign(section.style, { position: 'sticky', top: '0', height: '100vh', overflow: 'hidden' });
+        }
+
+        this._sections.push(entry);
+      });
+    }
+
+    _readEffect(el) {
+      const { dataset } = el;
+      const effect = {
+        el,
+        when: dataset.when || 'enter',
+        from: parseFloat(dataset.from ?? 0),
+        to: parseFloat(dataset.to ?? 1),
+        crop: dataset.crop !== 'false',
+        easing: EASINGS[dataset.easing] || EASINGS.easeout,
+        propsFrom: {},
+        propsTo: {}
+      };
+
+      for (const prop of Object.keys(IDENTITY)) {
+        const fromKey = prop + 'From';
+        const toKey = prop + 'To';
+        const hasFrom = fromKey in dataset;
+        const hasTo = toKey in dataset;
+        const hasBare = prop in dataset;
+
+        if (hasFrom || hasTo) {
+          effect.propsFrom[prop] = hasFrom ? parseFloat(dataset[fromKey]) : IDENTITY[prop];
+          effect.propsTo[prop] = hasTo ? parseFloat(dataset[toKey]) : IDENTITY[prop];
+        } else if (hasBare) {
+          effect.propsFrom[prop] = IDENTITY[prop];
+          effect.propsTo[prop] = parseFloat(dataset[prop]);
+        }
+      }
+
+      el.style.willChange = 'transform, opacity';
+      return effect;
+    }
+
+    _wrapWithSpacer(section, duration) {
+      const spacer = document.createElement('div');
+      spacer.className = 'scrollme-freeze-spacer';
+      spacer.style.cssText = `position:relative;height:${duration * 100}vh;`;
+      section.insertAdjacentElement('beforebegin', spacer);
+      spacer.appendChild(section);
+      return spacer;
+    }
+
+    _measure() {
+      for (const entry of this._sections) {
+        const target = entry.spacer || entry.el;
+        const rect = target.getBoundingClientRect();
+        entry.top = rect.top + window.scrollY;
+        entry.bottom = entry.top + target.offsetHeight;
+      }
+    }
+
+    _onScroll() {
+      if (this._rafPending) return;
+      this._rafPending = true;
+      requestAnimationFrame(() => {
+        this._render();
+        this._rafPending = false;
+      });
+    }
+
+    _onResize() {
+      for (const entry of this._sections) {
+        if (entry.spacer) entry.spacer.style.height = entry.freezeDuration * 100 + 'vh';
+      }
+      this._measure();
+      this._render();
+    }
+
+    _activeWindow(entry, effect, viewportHeight, scrollableHeight) {
+      let start, end;
+      switch (effect.when) {
+        case 'view':
+        case 'span':
+          start = entry.top - viewportHeight;
+          end = entry.bottom;
+          break;
+        case 'exit':
+          start = entry.bottom - viewportHeight;
+          end = entry.bottom;
+          break;
+        case 'freeze':
+          start = entry.top;
+          end = entry.bottom - viewportHeight;
+          break;
+        default: // 'enter'
+          start = entry.top - viewportHeight;
+          end = entry.top;
+      }
+      if (effect.crop && effect.when !== 'freeze') {
+        start = Math.max(0, start);
+        end = Math.min(scrollableHeight, end);
+      }
+      return { start, end };
+    }
+
+    _render() {
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const scrollableHeight = document.documentElement.scrollHeight - viewportHeight;
+      const viewportBottom = scrollY + viewportHeight;
+
+      for (const entry of this._sections) {
+        if (entry.top >= viewportBottom || entry.bottom <= scrollY) continue;
+
+        for (const effect of entry.effects) {
+          const { start, end } = this._activeWindow(entry, effect, viewportHeight, scrollableHeight);
+          if (end <= start) continue;
+
+          const rawProgress = (scrollY - start) / (end - start);
+          const localProgress = (rawProgress - effect.from) / (effect.to - effect.from);
+          const eased = effect.easing(Math.max(0, Math.min(1, localProgress)));
+
+          this._apply(effect, rawProgress, eased);
+        }
+      }
+    }
+
+    _apply(effect, rawProgress, eased) {
+      const value = (prop) => this._interpolate(rawProgress, eased, effect, prop);
+
+      let scaleX = value('scalex');
+      let scaleY = value('scaley');
+      let scaleZ = value('scalez');
+      if ('scale' in effect.propsTo || 'scale' in effect.propsFrom) {
+        scaleX = scaleY = scaleZ = value('scale');
+      }
+
+      effect.el.style.opacity = value('opacity');
+      effect.el.style.transform =
+        `translate3d(${value('translatex')}px, ${value('translatey')}px, ${value('translatez')}px) ` +
+        `rotateX(${value('rotatex')}deg) rotateY(${value('rotatey')}deg) rotateZ(${value('rotatez')}deg) ` +
+        `scale3d(${scaleX}, ${scaleY}, ${scaleZ})`;
+    }
+
+    _interpolate(rawProgress, eased, effect, prop) {
+      const from = effect.propsFrom[prop];
+      const to = effect.propsTo[prop];
+      if (from === undefined && to === undefined) return IDENTITY[prop];
+
+      const a = from ?? IDENTITY[prop];
+      const b = to ?? IDENTITY[prop];
+
+      if (effect.to > effect.from) {
+        if (rawProgress < effect.from) return a;
+        if (rawProgress > effect.to) return b;
+      } else {
+        if (rawProgress > effect.from) return a;
+        if (rawProgress < effect.to) return b;
+      }
+
+      const decimals = DECIMALS[prop] ?? 3;
+      return +(a + eased * (b - a)).toFixed(decimals);
+    }
+
+    destroy() {
+      window.removeEventListener('scroll', this._onScroll);
+      this._resizeObserver.disconnect();
+      for (const { effects, spacer, el } of this._sections) {
+        for (const { el: node } of effects) {
+          node.style.willChange = node.style.transform = node.style.opacity = '';
+        }
+        if (spacer) {
+          Object.assign(el.style, { position: '', top: '', height: '', overflow: '' });
+          spacer.replaceWith(el);
+        }
+      }
+      this._sections = [];
+    }
+  }
+
+  global.PKScrollCollage = PKScrollCollage;
+})(window);
+
+new PKScrollCollage();
+</script>
+</body>
+</html>
